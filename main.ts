@@ -1,4 +1,5 @@
 // Scene-Locked: The Milo Animation Formula — make.fun entry.
+// v2 anchors: chipped blue mug of warm milk, cracked lantern casting a 5-point star, the last milk poured for a shivering grey mouse.
 // Writes the formula to /output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt
 // when run locally). Deterministic: same bytes on every run, no time, no
 // randomness, no network, no environment reads beyond the output dir.
