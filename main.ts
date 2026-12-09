@@ -50,14 +50,50 @@ const FORMULA_SPEC: FormulaSpec = {
     "GATE: Match frame 1 of each scene to S1 ref before rendering onward.",
 };
 
+const SCENE_TAGS = ["0-6s:", "6-12s:", "12-18s:", "18-24s:"] as const;
+
+/**
+ * Scene order locks both story flow and visual continuity: S1 establishes
+ * the baseline reference look in the cold alley, and each 6-second beat
+ * builds toward the warm-gold resolution in S4. Reordering or dropping a
+ * beat would break the S1 frame-1 reference check and the narrative arc.
+ */
+function joinValidatedScenes(sceneLines: readonly string[]): string {
+  if (sceneLines.length !== SCENE_TAGS.length) {
+    throw new Error(
+      `Scene gate failed: expected ${SCENE_TAGS.length} scenes, got ${sceneLines.length}.`,
+    );
+  }
+  const validated = sceneLines.map((line, index) => {
+    const expectedTag = SCENE_TAGS[index];
+    const trimmed = line.trim();
+    if (trimmed.length === 0) {
+      throw new Error(`Scene gate failed: scene ${index + 1} is empty.`);
+    }
+    if (!trimmed.startsWith(expectedTag)) {
+      throw new Error(
+        `Scene gate failed: scene ${index + 1} must start with "${expectedTag}".`,
+      );
+    }
+    if (trimmed.slice(expectedTag.length).trim().length === 0) {
+      throw new Error(
+        `Scene gate failed: scene ${index + 1} has no description after "${expectedTag}".`,
+      );
+    }
+    return trimmed;
+  });
+  return validated.join("\n");
+}
+
 function composeFormula(spec: FormulaSpec): string {
   const sceneLines = spec.scenes.map(
     (scene) => `${scene.window}: ${scene.visual}`,
   );
+  const sceneBlock = joinValidatedScenes(sceneLines);
   return [
     spec.characterAndStyle,
     "SCENES:",
-    ...sceneLines,
+    sceneBlock,
     spec.soundLock,
     spec.toolChain,
     spec.qualityGate,
